@@ -174,17 +174,9 @@ export default function HomePage() {
             </span>
           </div>
 
-          {data.briefingMessages?.length > 0 ? (
-            data.briefingMessages.map((message, index) => (
-              <p className={styles.briefing__message} key={index}>
-                {message}
-              </p>
-            ))
-          ) : (
-            <p className={styles.briefing__message}>
-              지금은 추천할 행동이 없어요.
-            </p>
-          )}
+          <p className={styles.briefing__message}>
+            {data.briefingMessages?.[0] ?? "지금은 추천할 행동이 없어요."}
+          </p>
         </article>
       </section>
 
