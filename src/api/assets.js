@@ -13,6 +13,7 @@ import { request, withFallback, monthRange, BASE_MONTH } from './client.js'
 import { eventTypeLabel } from './codes.js'
 import { accounts } from '../data/mockData.js'
 import { buildMonthUpcomingExpenses } from '../data/mockMonth.js'
+import { fallbackMoneyWeatherData } from '../data/fallbackData.js'
 
 // 백엔드 계좌 -> 프론트 계좌 형태로 변환
 //  { accountId, bankName, accountName, balance, purpose, includedInAssets }
@@ -114,5 +115,16 @@ export function fetchUpcomingExpenses(baseMonth = BASE_MONTH) {
           .sort((a, b) => a.date.localeCompare(b.date)),
       ),
     buildMonthUpcomingExpenses(baseMonth),
+  )
+}
+
+export function fetchRiskSummary() {
+  const { from, to } = monthRange()
+  return withFallback(
+    () =>
+      request(`/dashboard?baseDate=${from}&targetDate=${to}`).then(
+        (data) => data?.riskSummary?.message ?? fallbackMoneyWeatherData.dashboardRiskSummary,
+      ),
+    fallbackMoneyWeatherData.dashboardRiskSummary,
   )
 }

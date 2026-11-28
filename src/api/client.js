@@ -1,16 +1,9 @@
-/*
- * HTTP 클라이언트 (백엔드 연결용 공통 래퍼).
- *
- * 현재는 목데이터 모드라 실제로 호출되지 않지만,
- * 백엔드가 붙으면 api 함수들이 이 request()를 사용하도록 바꾸면 된다.
- * API 주소는 .env 의 VITE_API_BASE_URL 로 설정한다.
- */
+import {
+  clearAccessToken,
+  ensureAuthenticated,
+} from './auth.js'
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
-
-// 개발용 사용자 컨텍스트. Bearer 토큰이 붙기 전까지 X-User-Id 헤더로 사용자를 지정한다.
-// (백엔드 인증 우선순위: Bearer > X-User-Id > userId query > 기본 사용자 1)
-const DEV_USER_ID = import.meta.env.VITE_DEV_USER_ID ?? ''
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
 
 // 목데이터로 동작할지 여부. API 주소가 비어 있으면 목 모드로 본다.
 export const USE_MOCK = BASE_URL === ''
@@ -22,24 +15,35 @@ export const USE_MOCK = BASE_URL === ''
  */
 const DEFAULT_TIMEOUT = 15_000
 
-// 공통 fetch 래퍼. JSON 응답을 파싱하고 에러를 표준화한다.
-export async function request(path, options = {}) {
-  const { timeoutMs = DEFAULT_TIMEOUT, ...fetchOptions } = options
+const buildUrl = (path, params = {}) => {
+  const url = new URL(`${BASE_URL}${path}`)
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      url.searchParams.set(key, value)
+    }
+  })
+
+  return url
+}
+
+const sendRequest = async (path, options, token, canRetry) => {
+  const { params, headers, timeoutMs = DEFAULT_TIMEOUT, ...fetchOptions } = options
 
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
 
   let response
   try {
-    response = await fetch(`${BASE_URL}${path}`, {
+    response = await fetch(buildUrl(path, params), {
+      ...fetchOptions,
       signal: controller.signal,
       headers: {
+        Accept: 'application/json',
         'Content-Type': 'application/json',
-        // 개발용 사용자 헤더. 값이 있을 때만 붙인다.
-        ...(DEV_USER_ID ? { 'X-User-Id': DEV_USER_ID } : {}),
-        ...fetchOptions.headers,
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...headers,
       },
-      ...fetchOptions,
     })
   } catch (error) {
     // 중단된 요청은 사유를 분명히 남긴다. (네트워크 오류와 구분)
@@ -51,6 +55,12 @@ export async function request(path, options = {}) {
     clearTimeout(timer)
   }
 
+  if (response.status === 401 && canRetry) {
+    clearAccessToken(token)
+    const refreshedToken = await ensureAuthenticated({ force: true })
+    return sendRequest(path, options, refreshedToken, false)
+  }
+
   if (!response.ok) {
     throw new Error(`요청 실패 (${response.status}) ${path}`)
   }
@@ -58,6 +68,33 @@ export async function request(path, options = {}) {
   // 204 No Content 등 본문이 없는 경우 대비
   const text = await response.text()
   return text ? JSON.parse(text) : null
+}
+
+// 인증이 필요한 JSON API를 호출하고, 만료된 토큰은 한 번 재발급한다.
+export async function request(path, options = {}) {
+  const token = await ensureAuthenticated()
+  return sendRequest(path, options, token, true)
+}
+
+  if (response.status === 401 && canRetry) {
+    clearAccessToken(token)
+    const refreshedToken = await ensureAuthenticated({ force: true })
+    return sendRequest(path, options, refreshedToken, false)
+  }
+
+  if (!response.ok) {
+    throw new Error(`요청 실패 (${response.status}) ${path}`)
+  }
+
+  // 204 No Content 등 본문이 없는 경우 대비
+  const text = await response.text()
+  return text ? JSON.parse(text) : null
+}
+
+// 인증이 필요한 JSON API를 호출하고, 만료된 토큰은 한 번 재발급한다.
+export async function request(path, options = {}) {
+  const token = await ensureAuthenticated()
+  return sendRequest(path, options, token, true)
 }
 
 // 목데이터를 실제 API 호출처럼 Promise 로 감싸는 헬퍼.

@@ -48,3 +48,8 @@ export function useUpcomingExpenses() {
   )
   return { expenses, total, loading, error }
 }
+
+export function useRiskSummary() {
+  const { data, loading, error } = useAsync(fetchRiskSummary)
+  return { riskSummary: data ?? '', loading, error }
+}
