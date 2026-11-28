@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo } from 'react'
 import { useAsync } from './useAsync.js'
-import { fetchAccounts, fetchUpcomingExpenses, invalidateAccounts, subscribeAccounts } from '../api/assets.js'
+import { fetchAccounts, fetchRiskSummary, fetchUpcomingExpenses, invalidateAccounts, subscribeAccounts } from '../api/assets.js'
 
 /*
  * 계좌 목록 훅.

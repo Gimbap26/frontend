@@ -114,7 +114,7 @@ export function fetchSpendingPlan() {
       request('/dashboard').then((data) => ({
         ...fallback,
         availableFunds: data?.availableFunds ?? fallback.availableFunds,
-        riskSummary: data?.riskSummary ?? fallback.riskSummary,
+        riskSummary: data?.riskSummary?.message ?? fallback.riskSummary,
         // 실데이터에서는 남은 일수를 고정하지 않고 화면이 (급여일 - 오늘)로 계산한다.
         daysUntilPayday: null,
         updatedAt: new Date().toISOString(),

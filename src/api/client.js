@@ -76,27 +76,6 @@ export async function request(path, options = {}) {
   return sendRequest(path, options, token, true)
 }
 
-  if (response.status === 401 && canRetry) {
-    clearAccessToken(token)
-    const refreshedToken = await ensureAuthenticated({ force: true })
-    return sendRequest(path, options, refreshedToken, false)
-  }
-
-  if (!response.ok) {
-    throw new Error(`요청 실패 (${response.status}) ${path}`)
-  }
-
-  // 204 No Content 등 본문이 없는 경우 대비
-  const text = await response.text()
-  return text ? JSON.parse(text) : null
-}
-
-// 인증이 필요한 JSON API를 호출하고, 만료된 토큰은 한 번 재발급한다.
-export async function request(path, options = {}) {
-  const token = await ensureAuthenticated()
-  return sendRequest(path, options, token, true)
-}
-
 // 목데이터를 실제 API 호출처럼 Promise 로 감싸는 헬퍼.
 // 네트워크 지연을 흉내 내 로딩 상태도 테스트할 수 있게 약간의 딜레이를 준다.
 export function mockResponse(data, delay = 150) {
