@@ -2,39 +2,56 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import BalanceForecastChart from "../components/BalanceForecastChart";
 import WeatherGuideBottomSheet from "../components/WeatherGuideBottomSheet";
+import AsyncBoundary from "../components/AsyncBoundary";
 import { useWeatherDetailMoneyWeather } from "../hooks/useWeatherDetail";
 import styles from "../styles/WeatherDetail.module.css";
 import arrow from "../assets/arrow2.svg";
 import info from "../assets/info.svg";
 import alert from "../assets/alert.svg";
+import bulb from "../assets/bulb.svg";
 import sunny from "../assets/weather_sunny.svg";
 import cloudy from "../assets/weather_cloudy.svg";
-import overcast from "../assets/weather_overcast.svg";
+import storm from "../assets/weather_storm.svg";
 import rainy from "../assets/weather_rainy.svg";
 
 const WEATHER_ICONS = {
   SUNNY: sunny,
   CLOUDY: cloudy,
-  OVERCAST: overcast,
   RAINY: rainy,
+  STORM: storm,
 };
 
 const WEATHER_TONES = {
   SUNNY: "sunny",
   CLOUDY: "cloudy",
-  OVERCAST: "overcast",
   RAINY: "rainy",
+  STORM: "storm",
 };
 
 const formatWon = (value) => `₩${value.toLocaleString()}`;
 
+const toBalanceRatio = (value, balance) =>
+  balance > 0 ? `${Math.min(Math.max((value / balance) * 100, 0), 100)}%` : "0%";
+
 export default function WeatherDetail() {
   const navigate = useNavigate();
   const [isGuideOpen, setIsGuideOpen] = useState(false);
-  const { data } = useWeatherDetailMoneyWeather();
-  const weatherIcon = WEATHER_ICONS[data.weather] ?? overcast;
+  const { data, loading, error } = useWeatherDetailMoneyWeather();
+
+  if (loading || error || !data) {
+    return (
+      <div className={styles.container}>
+        <AsyncBoundary loading={loading || (!data && !error)} error={error}>
+          {null}
+        </AsyncBoundary>
+      </div>
+    );
+  }
+
+  const weatherIcon = WEATHER_ICONS[data.weather] ?? cloudy;
   const weatherToneClass =
-    styles[`weatherTone--${WEATHER_TONES[data.weather] ?? "overcast"}`];
+    styles[`weatherTone--${WEATHER_TONES[data.weather] ?? "cloudy"}`];
+  const isTipWeather = data.weather === "SUNNY" || data.weather === "CLOUDY";
 
   return (
     <>
@@ -80,7 +97,7 @@ export default function WeatherDetail() {
             </div>
 
             <div className={`${styles.weatherCard__description} ${weatherToneClass}`}>
-              {data.weatherGuide}
+              {data.weatherDescription}
             </div>
           </div>
         </section>
@@ -118,13 +135,6 @@ export default function WeatherDetail() {
           <div className={styles.card__title}>잔액 변화 예측</div>
 
           <BalanceForecastChart timeline={data.forecast.timeline} />
-
-          <div className={styles.forecastCard__legend}>
-            <div className={styles.forecastCard__legendLine}></div>
-            <div className={styles.forecastCard__legendText}>
-              생활비 기준치 ₩1,500,000
-            </div>
-          </div>
         </section>
 
         {/* 날씨 판정 근거 */}
@@ -152,6 +162,9 @@ export default function WeatherDetail() {
               <div className={styles.basisCard__bar}>
                 <div
                   className={`${styles.basisCard__barFill} ${styles["basisCard__barFill--expense"]}`}
+                  style={{
+                    width: toBalanceRatio(data.fixedOutflows, data.currentBalance),
+                  }}
                 ></div>
               </div>
 
@@ -168,6 +181,9 @@ export default function WeatherDetail() {
               <div className={styles.basisCard__bar}>
                 <div
                   className={`${styles.basisCard__barFill} ${styles["basisCard__barFill--available"]}`}
+                  style={{
+                    width: toBalanceRatio(data.availableFunds, data.currentBalance),
+                  }}
                 ></div>
               </div>
 
@@ -180,9 +196,13 @@ export default function WeatherDetail() {
           </div>
 
           <div className={styles.basisCard__notice}>
-            <img className={styles.basisCard__noticeIcon} src={alert} alt="경고" />
+            <img
+              className={styles.basisCard__noticeIcon}
+              src={isTipWeather ? bulb : alert}
+              alt={isTipWeather ? "팁" : "경고"}
+            />
             <div className={styles.basisCard__noticeText}>
-              {data.dashboardRiskSummary}
+              {data.weatherReason}
             </div>
           </div>
         </section>
@@ -192,7 +212,11 @@ export default function WeatherDetail() {
           <div className={styles.card__title}>이번 달 금융 일정</div>
 
           <div className={styles.scheduleCard__list}>
-            {data.monthlySchedule.map((item) => (
+            {data.monthlySchedule.length === 0 ? (
+              <div className={styles.scheduleEmpty}>
+                이번 달 금융 일정이 없어요
+              </div>
+            ) : data.monthlySchedule.map((item) => (
               <div className={styles.scheduleCard__item} key={item.id}>
                 <div className={styles.scheduleCard__info}>
                   <div
