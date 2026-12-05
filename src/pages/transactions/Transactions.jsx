@@ -52,7 +52,7 @@ function Transactions() {
 
       <div className="px-[16px] pt-[16px]">
         {/* 어느 달 내역인지 밝혀 준다. (조회 기준월) */}
-        <h2 className="mb-[10px] px-[4px] text-[13px] font-bold leading-[18px] text-[#314158]">
+        <h2 className="mb-[12px] px-[4px] text-[15px] font-bold leading-[20px] text-[#314158]">
           {monthLabel} 거래내역
         </h2>
 
@@ -78,14 +78,14 @@ function Transactions() {
                         <TypeIcon type={tx.type} />
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate text-[14px] font-bold leading-[20px] text-[#1D293D]">{tx.title}</p>
+                        <p className="truncate text-[15px] font-bold leading-[20px] text-[#1D293D]">{tx.title}</p>
                         <p className="mt-[2px] truncate text-[12px] font-normal leading-[16px] text-[#90A1B9]">
                           {/* 카테고리가 없으면 가운뎃점만 남지 않게 날짜만 보여준다. */}
                           {tx.category ? `${formatDotDate(tx.date)} · ${tx.category}` : formatDotDate(tx.date)}
                         </p>
                       </div>
                     </div>
-                    <p className={`shrink-0 text-[14px] font-bold leading-[20px] ${style.amount}`}>
+                    <p className={`shrink-0 text-[15px] font-bold leading-[20px] ${style.amount}`}>
                       {/* 이체는 자산 증감이 아니라 이동이라 부호를 붙이지 않는다. */}
                       {tx.type === 'transfer' ? formatWon(tx.amount) : formatSignedWon(tx.amount, tx.type)}
                     </p>
