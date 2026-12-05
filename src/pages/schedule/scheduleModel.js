@@ -261,13 +261,20 @@ export function buildMilestones({ events, forecast }) {
 }
 
 /*
- * 다음 급여일. (오늘 이후의 가장 이른 입금 이벤트)
- * 이번 달 급여가 이미 지났으면 마지막 입금일을 돌려준다. (배지에서 지난 날짜로 처리)
+ * 다음 급여일. (오늘 포함 이후의 가장 이른 입금 이벤트)
+ * 주어진 이벤트 중에 없으면 null 을 돌려준다. (다음 달 조회는 useNextPayday 가 맡는다)
  */
 export function findNextPayday(events, todayIso) {
-  const incomes = events
-    .filter((item) => item.type === 'income')
-    .map((item) => item.date)
-    .sort()
-  return incomes.find((date) => date >= todayIso) ?? incomes.at(-1) ?? null
+  return (
+    events
+      .filter((item) => item.type === 'income' && item.date >= todayIso)
+      .map((item) => item.date)
+      .sort()[0] ?? null
+  )
+}
+
+// "2026-12" -> "2027-01"
+export function nextMonthKey(monthKey) {
+  const [year, month] = monthKey.split('-').map(Number)
+  return month === 12 ? `${year + 1}-01` : `${year}-${String(month + 1).padStart(2, '0')}`
 }

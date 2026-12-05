@@ -7,6 +7,7 @@ import {
   fetchSpendingOptimizations,
   fetchSpendingPlan,
 } from '../api/schedule.js'
+import { findNextPayday, nextMonthKey } from '../pages/schedule/scheduleModel.js'
 
 /*
  * 일정(금융 이벤트) 훅.
@@ -17,6 +18,22 @@ export function useFinancialEvents(baseMonth) {
   const { data, loading, error } = useAsync(fetcher)
   const events = useMemo(() => data ?? [], [data])
   return { events, loading, error }
+}
+
+/*
+ * 다음 급여일 훅. 달력에서 보고 있는 달과 무관하게 "오늘 → 다음 급여일"을 찾는다.
+ * 이번 달 이벤트에서 먼저 찾고, 이번 달 급여가 이미 지났으면 다음 달에서 찾는다.
+ * D-day 배지와 하루 권장 지출이 이 값을 쓴다.
+ */
+export function useNextPayday(today) {
+  const month = today.slice(0, 7)
+  const fetcher = useCallback(async () => {
+    const thisMonth = findNextPayday(await fetchFinancialEvents(month), today)
+    if (thisMonth) return thisMonth
+    return findNextPayday(await fetchFinancialEvents(nextMonthKey(month)), today)
+  }, [month, today])
+  const { data, loading, error } = useAsync(fetcher)
+  return { payday: data ?? null, loading, error }
 }
 
 /*

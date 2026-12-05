@@ -10,7 +10,6 @@ import {
   buildCalendarDays,
   buildMilestones,
   daysBetween,
-  findNextPayday,
   groupEventsByDate,
   parseMonth,
   toIso,
@@ -22,6 +21,7 @@ import {
 import {
   useFinancialEvents,
   useMonthlyForecast,
+  useNextPayday,
   useScheduleAlerts,
   useSpendingOptimizations,
   useSpendingPlan,
@@ -73,18 +73,21 @@ function Schedule() {
   const { alerts } = useScheduleAlerts(viewMonth)
   // 리포트/시뮬레이터는 보고 있는 달과 무관하게 "현재 기준" 계획을 쓴다.
   const { plan, spendablePool, loading: planLoading, error: planError, refetch: refetchPlan } = useSpendingPlan()
+  const { payday, loading: paydayLoading } = useNextPayday(today)
   const { options } = useSpendingOptimizations()
   const { suggestions } = useAgentSuggestions()
 
-  const loading = eventsLoading || forecastLoading || planLoading
+  const loading = eventsLoading || forecastLoading || planLoading || paydayLoading
   const error = eventsError ?? forecastError ?? planError
 
   /*
    * 첫 진입에만 전체 로딩 화면을 보여준다.
    * 계획 데이터는 조회될 때마다 갱신 시각이 채워지므로, 그 값이 아직 없으면 첫 로딩으로 본다.
    * 덕분에 월을 넘기거나 리포트를 갱신할 때 화면이 통째로 사라지지 않고 조용히 바뀐다.
+   * 급여일 조회도 기다린다. 그 전에 그리면 남은 일수가 0으로 잡혀 하루 권장 지출이 순간 튄다.
+   * (급여일은 월 이동과 무관하게 오늘 기준이라, 처음과 날짜가 바뀔 때만 다시 조회된다)
    */
-  const firstLoad = loading && !plan.updatedAt
+  const firstLoad = (loading && !plan.updatedAt) || paydayLoading
 
   const eventsByDate = useMemo(() => groupEventsByDate(events), [events])
 
@@ -104,10 +107,10 @@ function Schedule() {
 
   /*
    * 급여일까지 남은 일수. D-day 배지와 하루 권장 지출이 같은 값을 쓴다.
+   * 급여일은 보고 있는 달이 아니라 "오늘 → 다음 급여일" 기준이라 월을 넘겨도 바뀌지 않는다.
    * 목 모드에서는 시안 기준(23일)이 계획 데이터에 들어 있어 그 값을 그대로 쓰고,
    * 백엔드가 붙으면 daysUntilPayday 가 비어 있으므로 (급여일 - 오늘)로 계산한다.
    */
-  const payday = useMemo(() => findNextPayday(events, today), [events, today])
   const daysLeft = plan.daysUntilPayday ?? (payday ? daysBetween(today, payday) : 0)
 
   // 절감 옵션을 켠 만큼 하루 권장 지출이 올라가고, 추가 지출을 넣은 만큼 내려간다.
