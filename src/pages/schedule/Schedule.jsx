@@ -27,6 +27,7 @@ import {
   useSpendingPlan,
 } from '../../hooks/useSchedule.js'
 import { useAgentSuggestions } from '../../hooks/useAgent.js'
+import { useTransactions } from '../../hooks/useTransactions.js'
 import { useToday } from '../../hooks/useToday.js'
 import { formatShortDate } from '../../utils/format.js'
 
@@ -71,6 +72,8 @@ function Schedule() {
   const { events, loading: eventsLoading, error: eventsError } = useFinancialEvents(viewMonth)
   const { forecast, balanceByDate, loading: forecastLoading, error: forecastError } = useMonthlyForecast(viewMonth)
   const { alerts } = useScheduleAlerts(viewMonth)
+  // 과거 날짜 상세에 보여줄 실제 거래. 화면 전체 로딩은 막지 않고 상세 카드 안에서만 기다린다.
+  const { transactions, loading: transactionsLoading } = useTransactions(viewMonth)
   // 리포트/시뮬레이터는 보고 있는 달과 무관하게 "현재 기준" 계획을 쓴다.
   const { plan, spendablePool, loading: planLoading, error: planError, refetch: refetchPlan } = useSpendingPlan()
   const { payday, loading: paydayLoading } = useNextPayday(today)
@@ -90,6 +93,7 @@ function Schedule() {
   const firstLoad = (loading && !plan.updatedAt) || paydayLoading
 
   const eventsByDate = useMemo(() => groupEventsByDate(events), [events])
+  const transactionsByDate = useMemo(() => groupEventsByDate(transactions), [transactions])
 
   const days = useMemo(
     () =>
@@ -212,6 +216,10 @@ function Schedule() {
             alert={alerts[selected]}
             weather={selectedWeather}
             balance={selectedBalance}
+            // 어제까지는 예정 일정 대신 실제 거래를 보여준다. (같은 지출이 두 번 보이지 않게)
+            isPast={selected < today}
+            transactions={transactionsByDate.get(selected) ?? []}
+            transactionsLoading={transactionsLoading}
           />
 
           <QuickPrompts prompts={suggestions} />
