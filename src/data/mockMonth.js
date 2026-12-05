@@ -240,14 +240,13 @@ export function buildAgentAnswers(baseMonth = monthKeyOf()) {
 
   if (payday) {
     const [, month, day] = payday.date.split('-').map(Number)
-    const freeToSpend = Math.max(spendingPlanBase.availableFunds - spendingPlanBase.essentialCost, 0)
+    const freeToSpend = Math.max(spendingPlanBase.availableFunds, 0)
     // 급여 입금 후 잔액 = 그 달 마지막 날 잔액
     const afterPayday = forecast.timeline.at(-1)?.balance ?? 0
 
     answers[`${month}월 ${day}일까지 얼마나 쓸 수 있나요?`] = {
       answer:
         `${month}/${day} 월급 입금 전까지 예상 잔액은 ${won(forecast.minimumBalance)}입니다.\n\n` +
-        `필수 고정비(${spendingPlanBase.essentialLabel}) ${won(spendingPlanBase.essentialCost)} 를 빼면 ` +
         `자유롭게 쓸 수 있는 금액은 약 ${won(freeToSpend)} 으로 추정됩니다.\n\n` +
         `큰 지출은 ${month}/${day} 이후로 미루시길 권장합니다.`,
       evidence: `${month}/${day} 월급 입금 후 예상 잔액: ${won(afterPayday)}`,

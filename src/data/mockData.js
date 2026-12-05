@@ -57,19 +57,16 @@ export const monthStartBalance = 2_400_000
 /*
  * 지출 계획 요약의 고정 부분. (백엔드 GET /dashboard 응답 자리표시)
  *  - availableFunds: 급여일 전까지 쓸 수 있다고 본 가용자금
- *  - essentialCost: 그중 보존해야 하는 필수 고정비 (식비·교통 등)
  *  - daysUntilPayday: 급여일까지 남은 일수.
  *      시연용 고정값이다. 시안이 "남은 23일" 기준이라 목 모드에서는 이 값을 쓰고,
  *      백엔드가 붙으면 null 이 되어 화면이 (급여일 - 오늘)로 직접 계산한다.
- * 하루 권장 지출은 (가용자금 - 필수 고정비) / 급여일까지 남은 일수로 화면에서 계산한다.
+ * 하루 권장 지출은 가용자금 / 급여일까지 남은 일수로 화면에서 계산한다.
  *
  * 위험 요약 문장(riskSummary)과 갱신 시각(updatedAt)은 달마다 날짜가 달라지므로
  * data/mockMonth.js 의 buildSpendingPlan() 이 조회 시점에 채운다.
  */
 export const spendingPlanBase = {
   availableFunds: 1_366_000,
-  essentialCost: 320_000,
-  essentialLabel: '식비·교통',
   daysUntilPayday: 23,
 }
 
@@ -79,7 +76,7 @@ export const spendingPlanBase = {
  * 백엔드 연결 시 POST /available-funds/simulations 결과로 대체할 수 있다.
  */
 export const spendingOptimizations = [
-  { id: 'opt-sub', title: '구독 서비스 1건 일시정지', saving: 39_000, effect: '절감 효과', icon: 'subscription' },
+  { id: 'opt-sub', title: '구독 서비스 1건 일시정지', saving: 14_900, effect: '절감 효과', icon: 'subscription' },
   { id: 'opt-dining', title: '주말 외식 예산 1회 축소', saving: 50_000, effect: '추가 확보', icon: 'dining' },
 ]
 

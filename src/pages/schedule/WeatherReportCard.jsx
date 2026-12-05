@@ -6,7 +6,7 @@ import { formatClockTime, formatManwon } from '../../utils/format.js'
  * 기상청 AI 리포트 카드.
  * 구조: 헤더(갱신 시각) → 하루 권장 자유 지출 → 자금 최저수위 구간 주의보
  *
- * 하루 권장 지출은 (가용자금 - 필수 고정비) / 급여일까지 남은 일수다.
+ * 하루 권장 지출은 가용자금 / 급여일까지 남은 일수다.
  * 계산은 Schedule 에서 하고 이 컴포넌트는 표시만 담당한다.
  * 아래 시뮬레이터에서 절감 옵션을 켜면 그만큼 올라간 금액이 여기에 그대로 반영된다.
  *
@@ -54,10 +54,9 @@ function WeatherReportCard({ plan, dailyBudget, baseDailyBudget, daysLeft, refre
             </span>
           )}
         </p>
-        <p className="mt-[8px] text-[11px] font-normal leading-[17px] text-[#62748E]">
-          현재 가용자금(<strong className="font-bold text-[#314158]">{formatManwon(plan.availableFunds)} 원</strong>)에서
-          필수 고정비({plan.essentialLabel} {formatManwon(plan.essentialCost)})를 보존하고,{' '}
-          {daysLeft > 0 ? `급여일까지 남은 ${daysLeft}일로` : '급여일인 오늘까지로'} 산정한 안전 지출 한도입니다.
+        <p className="mt-[8px] text-[13px] font-normal leading-[19px] text-[#62748E]">
+          현재 가용자금(<strong className="font-bold text-[#314158]">{formatManwon(plan.availableFunds)} 원</strong>)을{' '}
+          {daysLeft > 0 ? `급여일까지 남은 ${daysLeft}일로 나눠` : '급여일인 오늘 기준으로'} 산정한 안전 지출 한도입니다.
         </p>
       </div>
 

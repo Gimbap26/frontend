@@ -55,7 +55,7 @@ export function useMonthlyForecast(baseMonth) {
 
 /*
  * 지출 계획 훅.
- * 가용자금에서 필수 고정비를 뺀 "자유 지출 재원(spendablePool)"까지 계산해 돌려준다.
+ * 가용자금을 그대로 "자유 지출 재원(spendablePool)"으로 돌려준다. (음수는 0으로)
  * refetch() 로 다시 불러올 수 있다. (리포트 카드의 갱신 버튼)
  */
 export function useSpendingPlan() {
@@ -65,8 +65,6 @@ export function useSpendingPlan() {
     () =>
       data ?? {
         availableFunds: 0,
-        essentialCost: 0,
-        essentialLabel: '',
         daysUntilPayday: null,
         riskSummary: '',
         updatedAt: null,
@@ -74,7 +72,7 @@ export function useSpendingPlan() {
     [data],
   )
 
-  const spendablePool = Math.max(plan.availableFunds - plan.essentialCost, 0)
+  const spendablePool = Math.max(plan.availableFunds, 0)
 
   return { plan, spendablePool, loading, error, refetch }
 }
