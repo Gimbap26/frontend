@@ -1,7 +1,7 @@
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
 const AUTO_LOGIN_EMAIL = import.meta.env.VITE_AUTO_LOGIN_EMAIL ?? "";
 const AUTO_LOGIN_PASSWORD = import.meta.env.VITE_AUTO_LOGIN_PASSWORD ?? "";
-const TOKEN_STORAGE_KEY = "money-weather-access-token";
+const TOKEN_STORAGE_KEY = "money-bridge-access-token";
 
 let loginPromise = null;
 
