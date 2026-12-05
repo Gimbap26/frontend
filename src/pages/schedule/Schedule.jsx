@@ -194,7 +194,7 @@ function Schedule() {
   }
 
   return (
-    <div className="flex min-h-full flex-col gap-[12px] bg-[#F2F4F6] px-[16px] pt-[24px] pb-[20px]">
+    <div className="flex min-h-full flex-col gap-[12px] bg-canvas px-[16px] pt-[24px] pb-[20px]">
       {/* 첫 진입만 로딩/에러 화면으로 대체하고, 이후 재조회는 조용히 반영한다. */}
       <AsyncBoundary loading={firstLoad} error={error}>
         <>

@@ -50,17 +50,17 @@ function CalendarCard({ view, days, selected, today, milestones, paydayInDays, s
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-[6px]">
-              <h1 className="text-[17px] font-bold leading-[24px] text-[#0F172B]">
+              <h1 className="text-[18px] font-bold leading-[25px] text-[#0F172B]">
                 {view.year}년 {view.month + 1}월
               </h1>
               {/* 급여일까지 남은 일수. 이미 지난 달을 보고 있으면 표시하지 않는다. */}
               {paydayInDays != null && paydayInDays >= 0 && (
-                <span className="shrink-0 rounded-full border-[0.791px] border-[#DBEAFE] bg-[#EFF6FF] px-[7px] py-[1px] text-[11px] font-bold leading-[16px] text-[#1447E6]">
+                <span className="shrink-0 rounded-full border-[0.791px] border-[#DBEAFE] bg-[#EFF6FF] px-[7px] py-[1px] text-[13px] font-bold leading-[18px] text-[#1447E6]">
                   {paydayInDays === 0 ? 'D-day 급여' : `D-${paydayInDays} 급여`}
                 </span>
               )}
             </div>
-            <p className="truncate text-[11px] font-medium leading-[16px] text-[#90A1B9]">{summary}</p>
+            <p className="truncate text-[13px] font-medium leading-[18px] text-[#90A1B9]">{summary}</p>
           </div>
         </div>
 
@@ -70,18 +70,18 @@ function CalendarCard({ view, days, selected, today, milestones, paydayInDays, s
             type="button"
             onClick={() => onMoveMonth(-1)}
             aria-label="이전 달"
-            className="flex h-[22px] w-[22px] items-center justify-center rounded-full transition-colors hover:text-[#0F172B]"
+            className="flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-full transition-colors hover:text-[#0F172B]"
           >
             <PreviousMonthButton size={16} />
           </button>
-          <span className="text-[11px] font-bold leading-[16px] text-[#314158]">
+          <span className="text-[13px] font-bold leading-[18px] text-[#314158]">
             {String(view.month + 1).padStart(2, '0')}월
           </span>
           <button
             type="button"
             onClick={() => onMoveMonth(1)}
             aria-label="다음 달"
-            className="flex h-[22px] w-[22px] items-center justify-center rounded-full transition-colors hover:text-[#0F172B]"
+            className="flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-full transition-colors hover:text-[#0F172B]"
           >
             <NextMonthButton size={16} />
           </button>
@@ -89,7 +89,7 @@ function CalendarCard({ view, days, selected, today, milestones, paydayInDays, s
       </div>
 
       {/* 요일 (일요일 시작) */}
-      <div className="mt-[14px] grid grid-cols-7 border-t border-hairline pt-[12px] text-center text-[11px] font-semibold leading-[16px]">
+      <div className="mt-[14px] grid grid-cols-7 border-t border-hairline pt-[12px] text-center text-[13px] font-semibold leading-[18px]">
         {WEEKDAYS.map((weekday, index) => (
           <span
             key={weekday}
@@ -115,7 +115,7 @@ function CalendarCard({ view, days, selected, today, milestones, paydayInDays, s
               onClick={() => onSelect(cell.iso)}
               aria-current={isToday ? 'date' : undefined}
               aria-pressed={isSelected}
-              className={`flex h-[46px] flex-col items-center justify-center rounded-[10px] transition-colors ${cellClass({
+              className={`flex h-[46px] cursor-pointer flex-col items-center justify-center rounded-[10px] transition-colors ${cellClass({
                 inMonth: cell.inMonth,
                 isSelected,
                 isToday,
@@ -124,13 +124,13 @@ function CalendarCard({ view, days, selected, today, milestones, paydayInDays, s
               })}`}
             >
               <span className="flex items-center gap-[3px]">
-                <span className="text-[13px] leading-[16px]">{cell.day}</span>
+                <span className="text-[14px] leading-[20px]">{cell.day}</span>
                 {/* 예정 이벤트 점: 수입(초록) / 지출(빨강) */}
                 {cell.hasIncome && <span className="h-[4px] w-[4px] rounded-full bg-[#00BC7D]" />}
                 {cell.hasExpense && <span className="h-[4px] w-[4px] rounded-full bg-[#FF6467]" />}
               </span>
               {weatherInfo && (
-                <span className="mt-[2px] text-[11px] leading-[14px]" aria-label={weatherInfo.label}>
+                <span className="mt-[2px] text-[13px] leading-[18px]" aria-label={weatherInfo.label}>
                   {weatherInfo.emoji}
                 </span>
               )}
@@ -144,7 +144,7 @@ function CalendarCard({ view, days, selected, today, milestones, paydayInDays, s
         {WEATHER_LEGEND.map((code) => (
           <span
             key={code}
-            className="flex items-center gap-[4px] whitespace-nowrap rounded-full border-[0.791px] border-[#E2E8F0] bg-[#F8FAFC] px-[8px] py-[3px] text-[11px] font-medium leading-[16px] text-[#62748E]"
+            className="flex items-center gap-[4px] whitespace-nowrap rounded-full border-[0.791px] border-[#E2E8F0] bg-[#F8FAFC] px-[8px] py-[3px] text-[13px] font-medium leading-[18px] text-[#62748E]"
           >
             {WEATHER[code].emoji} {WEATHER[code].label}
           </span>
@@ -163,13 +163,13 @@ function CalendarCard({ view, days, selected, today, milestones, paydayInDays, s
                 type="button"
                 onClick={() => onSelect(item.date)}
                 aria-pressed={isSelected}
-                className={`rounded-[12px] border-[0.791px] px-[8px] py-[9px] text-center transition-shadow ${tone.box} ${
+                className={`cursor-pointer rounded-[12px] border-[0.791px] px-[8px] py-[9px] text-center transition-shadow ${tone.box} ${
                   isSelected ? `ring-1 ${tone.ring}` : 'hover:shadow-[0_2px_8px_rgba(29,43,68,0.08)]'
                 }`}
               >
-                <p className={`text-[11px] font-bold leading-[14px] ${tone.date}`}>{dateWithWeekday(item.date)}</p>
-                <p className="mt-[3px] text-[11px] font-medium leading-[15px] text-[#314158]">{item.title}</p>
-                <p className={`mt-[3px] text-[11px] font-bold leading-[14px] ${tone.value}`}>
+                <p className={`text-[13px] font-bold leading-[18px] ${tone.date}`}>{dateWithWeekday(item.date)}</p>
+                <p className="mt-[3px] text-[13px] font-medium leading-[18px] text-[#314158]">{item.title}</p>
+                <p className={`mt-[3px] text-[13px] font-bold leading-[18px] ${tone.value}`}>
                   {item.kind === 'balance'
                     ? `잔고 ${formatManwon(item.amount)}`
                     : formatSignedManwon(item.amount, item.kind)}

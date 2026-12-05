@@ -11,14 +11,13 @@
  *    가용자금(availableAmount)과 위험 요약 문장을 가져온다.
  *  - 주의 안내: 백엔드의 /forecast-alerts 는 "현재 대시보드 기준 위험 요약"이라
  *    특정 날짜에 묶이지 않고 날짜 정보도 없다. 프론트는 날짜별 맵을 기대하므로
- *    현재는 목데이터를 유지한다. (날짜 기반 알림 API 준비 시 연결)
+ *    현재는 빈 값을 돌려 날짜별 주의 카드를 숨긴다. (날짜 기반 알림 API 준비 시 연결)
  */
 
 import { request, withFallback, mockResponse, monthRange, BASE_MONTH } from './client.js'
 import { eventTypeLabel } from './codes.js'
 import { spendingOptimizations } from '../data/mockData.js'
 import {
-  buildMonthAlerts,
   buildMonthEvents,
   buildMonthForecast,
   buildSpendingPlan,
@@ -64,12 +63,12 @@ export function fetchFinancialEvents(baseMonth = BASE_MONTH) {
 
 /*
  * 날짜별 금융 주의 안내 (날짜 -> { title, lines[] }).
- * 백엔드에 날짜 기반 알림 API가 없어 목데이터만 사용한다.
+ * 백엔드에 날짜 기반 알림 API가 없다. 목데이터(buildMonthAlerts)는 실제 일정과
+ * 맞지 않는 안내를 띄우므로, API가 준비될 때까지 빈 값을 돌려 카드를 숨긴다.
  * (요청 중: docs/frontend-api-request.md 요청 1)
- * 달력에서 보고 있는 달의 안내를 만들어 준다.
  */
-export function fetchScheduleAlerts(baseMonth = BASE_MONTH) {
-  return mockResponse(buildMonthAlerts(baseMonth))
+export function fetchScheduleAlerts() {
+  return mockResponse({})
 }
 
 // 백엔드 예측 응답 -> 프론트 예측 형태로 변환

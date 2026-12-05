@@ -93,18 +93,17 @@ function DayDetailCard({
 
   return (
     <section className="rounded-[18px] bg-surface px-[16px] py-[18px] shadow-[0_2px_12px_rgba(29,43,68,0.05)]">
-      <h2 className="flex min-w-0 items-center gap-[6px] text-[14px] font-bold leading-[20px] text-[#0F172B]">
-        <span className="truncate">{formatShortDate(selected)} 일정 및 자금 기상</span>
-        <span className="h-[5px] w-[5px] shrink-0 rounded-full bg-[#155DFC]" aria-hidden="true" />
+      <h2 className="truncate text-[15px] font-bold leading-[21px] text-[#0F172B]">
+        {formatShortDate(selected)} 일정 및 자금 기상
       </h2>
 
       {/* 그날의 자금 기상 (예측 잔액이 있는 날만) */}
       {weatherInfo && (
         <div className="mt-[12px] flex items-center gap-[8px] rounded-[14px] border-[0.791px] border-hairline bg-[#F8FAFC] px-[14px] py-[10px]">
-          <span className="text-[15px] leading-none">{weatherInfo.emoji}</span>
-          <p className="text-[12px] font-bold leading-[16px] text-[#314158]">{weatherInfo.label}</p>
+          <span className="text-[16px] leading-none">{weatherInfo.emoji}</span>
+          <p className="text-[14px] font-bold leading-[20px] text-[#314158]">{weatherInfo.label}</p>
           {balance != null && (
-            <p className="text-[11px] font-medium leading-[16px] text-[#90A1B9]">예상 잔액 {formatWon(balance)}</p>
+            <p className="text-[13px] font-medium leading-[18px] text-[#90A1B9]">예상 잔액 {formatWon(balance)}</p>
           )}
         </div>
       )}
@@ -131,10 +130,10 @@ function DayDetailCard({
                   >
                     {isIncome ? <IncomeArrowDown size={15} /> : <ExpenseArrowUp size={15} />}
                   </div>
-                  <p className="truncate text-[13px] font-semibold leading-[18px] text-[#1D293D]">{item.title}</p>
+                  <p className="truncate text-[14px] font-semibold leading-[20px] text-[#1D293D]">{item.title}</p>
                 </div>
                 <p
-                  className={`shrink-0 text-[13px] font-bold leading-[18px] ${
+                  className={`shrink-0 text-[14px] font-bold leading-[20px] ${
                     isIncome ? 'text-[#00BC7D]' : 'text-[#FB2C36]'
                   }`}
                 >
@@ -153,9 +152,9 @@ function DayDetailCard({
             <WarningIcon size={14} />
           </span>
           <div>
-            <p className="text-[12px] font-bold leading-[16px] text-[#FF5750]">{alert.title}</p>
+            <p className="text-[14px] font-bold leading-[20px] text-[#FF5750]">{alert.title}</p>
             {alert.lines.map((line) => (
-              <p key={line} className="mt-[2px] text-[12px] font-normal leading-[18px] text-[#FF5750]">
+              <p key={line} className="mt-[2px] text-[14px] font-normal leading-[20px] text-[#FF5750]">
                 {line}
               </p>
             ))}

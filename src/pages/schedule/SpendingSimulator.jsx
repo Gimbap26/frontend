@@ -55,7 +55,7 @@ function Toggle({ on, label, onChange }) {
       aria-checked={on}
       aria-label={label}
       onClick={onChange}
-      className={`relative h-[24px] w-[44px] shrink-0 rounded-full transition-colors ${on ? 'bg-[#155DFC]' : 'bg-[#CAD5E2]'}`}
+      className={`relative h-[24px] w-[44px] shrink-0 cursor-pointer rounded-full transition-colors ${on ? 'bg-[#155DFC]' : 'bg-[#CAD5E2]'}`}
     >
       <span
         className={`absolute top-[2px] left-0 h-[20px] w-[20px] rounded-full bg-white shadow-[0_1px_3px_rgba(29,43,68,0.2)] transition-transform ${
@@ -124,8 +124,8 @@ function SpendingSimulator({
           <SlidersIcon size={15} />
         </span>
         <div className="min-w-0">
-          <h2 className="truncate text-[14px] font-bold leading-[20px] text-[#0F172B]">스마트 지출 최적화 시뮬레이터</h2>
-          <p className="truncate text-[11px] font-medium leading-[16px] text-[#90A1B9]">
+          <h2 className="truncate text-[15px] font-bold leading-[21px] text-[#0F172B]">스마트 지출 최적화 시뮬레이터</h2>
+          <p className="truncate text-[13px] font-medium leading-[18px] text-[#90A1B9]">
             소비를 조율하면 금융 날씨가 어떻게 바뀌는지 볼 수 있어요
           </p>
         </div>
@@ -146,8 +146,8 @@ function SpendingSimulator({
                   <Icon size={18} />
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-[12px] font-bold leading-[16px] text-[#1D293D]">{option.title}</p>
-                  <p className="mt-[2px] text-[11px] font-semibold leading-[16px] text-[#155DFC]">
+                  <p className="truncate text-[14px] font-bold leading-[20px] text-[#1D293D]">{option.title}</p>
+                  <p className="mt-[2px] text-[13px] font-semibold leading-[18px] text-[#155DFC]">
                     +{option.saving.toLocaleString('ko-KR')}원 {option.effect}
                   </p>
                 </div>
@@ -178,7 +178,7 @@ function SpendingSimulator({
           </div>
         </div>
         <span
-          className={`shrink-0 rounded-full px-[10px] py-[4px] text-[11px] font-semibold leading-[16px] whitespace-nowrap transition-colors ${tone.badge}`}
+          className={`shrink-0 rounded-full px-[10px] py-[4px] text-[13px] font-semibold leading-[18px] whitespace-nowrap transition-colors ${tone.badge}`}
         >
           {resultBadge(hasChanges, steps)}
         </span>
