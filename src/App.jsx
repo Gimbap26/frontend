@@ -14,7 +14,7 @@ import Schedule from "./pages/schedule/Schedule.jsx";
 function AppStatusScreen({ isError = false, children }) {
   return (
     <div className="appContainer">
-      <div className="mx-auto h-full w-full max-w-[403px] bg-canvas px-[16px] py-[24px]">
+      <div className="mx-auto h-full w-full bg-canvas px-[16px] py-[24px]">
         <p
           className={`py-[40px] text-center text-[13px] ${
             isError ? "text-danger" : "text-muted"

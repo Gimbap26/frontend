@@ -24,7 +24,7 @@ function Layout() {
   const { pathname } = useLocation();
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-[403px] flex-col bg-canvas text-ink">
+    <div className="mx-auto flex h-full w-full flex-col bg-canvas text-ink">
       <main className="no-scrollbar flex-1 overflow-y-auto">
         <Outlet />
       </main>
