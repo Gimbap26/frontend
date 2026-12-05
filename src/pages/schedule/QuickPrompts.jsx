@@ -25,7 +25,7 @@ function QuickPrompts({ prompts }) {
         <span className="flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full bg-[#155DFC] text-white">
           <BulbIcon size={14} />
         </span>
-        <h2 className="truncate text-[14px] font-bold leading-[20px] text-[#0F172B]">AI 금융 기상캐스터</h2>
+        <h2 className="truncate text-[15px] font-bold leading-[21px] text-[#0F172B]">AI 금융 기상캐스터</h2>
       </div>
 
       <div className="no-scrollbar mt-[8px] flex gap-[8px] overflow-x-auto">
@@ -34,7 +34,7 @@ function QuickPrompts({ prompts }) {
             key={prompt}
             type="button"
             onClick={() => navigate('/ai', { state: { question: prompt } })}
-            className="flex shrink-0 items-center gap-[6px] whitespace-nowrap rounded-[14px] border-[0.791px] border-[#E2E8F0] bg-surface px-[12px] py-[8px] text-[12px] font-medium leading-[16px] text-[#314158] shadow-[0_2px_8px_rgba(29,43,68,0.04)] transition-colors hover:border-[#DBEAFE]"
+            className="flex shrink-0 cursor-pointer items-center gap-[6px] whitespace-nowrap rounded-[14px] border-[0.791px] border-[#E2E8F0] bg-surface px-[12px] py-[8px] text-[14px] font-medium leading-[20px] text-[#314158] shadow-[0_2px_8px_rgba(29,43,68,0.04)] transition-colors hover:border-[#DBEAFE]"
           >
             <span>{CHIP_EMOJI[index % CHIP_EMOJI.length]}</span>
             {prompt}
