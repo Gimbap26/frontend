@@ -13,9 +13,9 @@
 /*
  * 자금 날씨 등급.
  *
- * 날씨 탭(4단계)과 일치하도록 맞췄다: 맑음 / 구름 / 비 / 폭풍
+ * 날씨 탭(4단계)과 일치하도록 맞췄다: 맑음 / 흐림 / 비 / 폭풍
  *  - SUNNY(맑음): 잔액 여유가 충분한 구간
- *  - CLOUDY(구름): 잔액이 기준치에 근접한 주의 구간
+ *  - CLOUDY(흐림): 잔액이 기준치에 근접한 주의 구간
  *  - RAINY(비): 당일 지출이 집중돼 여유 자금이 부족할 수 있는 날
  *  - STORM(폭풍): 잔액이 가장 낮아지는 최저점 구간
  *
@@ -26,14 +26,27 @@
  */
 export const WEATHER = {
   SUNNY: { emoji: '☀️', label: '맑음' },
-  CLOUDY: { emoji: '☁️', label: '구름' },
+  CLOUDY: { emoji: '☁️', label: '흐림' },
   RAINY: { emoji: '🌧️', label: '비' },
   STORM: { emoji: '⛈️', label: '폭풍' },
   PAYDAY: { emoji: '🌟', label: '입금' },
 }
 
-// 나쁨 -> 좋음 순서. 시뮬레이터가 단계를 올릴 때 이 순서를 따른다.
+// 나쁨 -> 좋음 순서. 시뮬레이터가 몇 단계 좋아졌는지 셀 때 쓴다.
 const WEATHER_LADDER = ['STORM', 'RAINY', 'CLOUDY', 'SUNNY']
+
+/*
+ * 가용자금 기준 날씨 판정표. (백엔드 판정 기준과 동일)
+ *  - 폭풍: 10만 원 미만
+ *  - 비:   10만 ~ 30만 원 미만
+ *  - 흐림: 30만 ~ 70만 원 미만
+ *  - 맑음: 70만 원 이상
+ */
+const AVAILABLE_FUNDS_THRESHOLDS = [
+  { min: 700_000, weather: 'SUNNY' },
+  { min: 300_000, weather: 'CLOUDY' },
+  { min: 100_000, weather: 'RAINY' },
+]
 
 /*
  * 달력 아래 범례. 날씨 탭의 4단계와 동일하게 맞췄다.
@@ -47,7 +60,7 @@ export const WEATHER_LEGEND = ['SUNNY', 'CLOUDY', 'RAINY', 'STORM']
 // 날씨 탭 라벨을 그대로 쓴다.
 export const WEATHER_SUMMARY = {
   SUNNY: '맑음',
-  CLOUDY: '구름',
+  CLOUDY: '흐림',
   RAINY: '비',
   STORM: '폭풍',
 }
@@ -95,7 +108,7 @@ export function groupEventsByDate(items) {
 }
 
 /*
- * 하루의 자금 날씨 판정. 날씨 탭의 4단계(맑음/구름/비/폭풍)와 일치한다.
+ * 하루의 자금 날씨 판정. 날씨 탭의 4단계(맑음/흐림/비/폭풍)와 일치한다.
  * 우선순위: 급여 입금 > 최저 잔액일 > 지출 집중일 > 잔액 여유도
  * 잔액 정보가 없는 날(이전/다음 달 칸 등)은 null 을 돌려준다.
  */
@@ -115,13 +128,28 @@ export function weatherForDay({ items = [], balance, isMinimumDate = false }) {
   return 'CLOUDY'
 }
 
-// 날씨 등급을 steps 단계만큼 좋은 쪽으로 올린다. (시뮬레이터용)
-export function improveWeather(code, steps) {
-  const current = WEATHER_LADDER.indexOf(code)
-  // 사다리에 없는 값(PAYDAY 등)이면 흐림을 기준으로 삼는다.
-  const start = current === -1 ? WEATHER_LADDER.indexOf('CLOUDY') : current
-  const next = Math.min(start + steps, WEATHER_LADDER.length - 1)
-  return WEATHER_LADDER[next]
+// 가용자금으로 날씨를 판정한다. (시뮬레이터용, 기준표는 위 AVAILABLE_FUNDS_THRESHOLDS)
+export function weatherForAvailableFunds(amount) {
+  return AVAILABLE_FUNDS_THRESHOLDS.find(({ min }) => amount >= min)?.weather ?? 'STORM'
+}
+
+// from 에서 to 로 몇 단계 바뀌었는지. 좋아지면 양수, 나빠지면 음수. (사다리에 없는 값이면 0)
+export function weatherStepDiff(from, to) {
+  const start = WEATHER_LADDER.indexOf(from)
+  const end = WEATHER_LADDER.indexOf(to)
+  if (start === -1 || end === -1) return 0
+  return end - start
+}
+
+// 두 날씨 중 더 좋은 쪽. (사다리에 없는 값은 무시한다)
+export function betterWeather(a, b) {
+  return WEATHER_LADDER.indexOf(b) > WEATHER_LADDER.indexOf(a) ? b : a
+}
+
+// 두 날씨 중 더 나쁜 쪽. (사다리에 없는 값은 무시한다)
+export function worseWeather(a, b) {
+  const ib = WEATHER_LADDER.indexOf(b)
+  return ib !== -1 && ib < WEATHER_LADDER.indexOf(a) ? b : a
 }
 
 /*

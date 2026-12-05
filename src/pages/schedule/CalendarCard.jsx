@@ -139,7 +139,7 @@ function CalendarCard({ view, days, selected, today, milestones, paydayInDays, s
         })}
       </div>
 
-      {/* 잔액 여유도 범례. 날씨 탭의 4단계(맑음/구름/비/폭풍)와 동일하게 표시한다. */}
+      {/* 잔액 여유도 범례. 날씨 탭의 4단계(맑음/흐림/비/폭풍)와 동일하게 표시한다. */}
       <div className="mt-[14px] flex flex-wrap items-center gap-[6px] border-t border-hairline pt-[12px]">
         {WEATHER_LEGEND.map((code) => (
           <span

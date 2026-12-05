@@ -124,6 +124,8 @@ export function fetchSpendingPlan() {
         // 대시보드는 가용자금을 availableAmount 로 준다. (0원도 정상 값)
         availableFunds: data?.availableAmount ?? fallback.availableFunds,
         riskSummary: data?.riskSummary?.message ?? fallback.riskSummary,
+        // 시뮬레이터의 "현재" 날씨. 홈과 같은 대시보드 판정을 쓴다.
+        weather: data?.weather ?? null,
         // 실데이터에서는 남은 일수를 고정하지 않고 화면이 (급여일 - 오늘)로 계산한다.
         daysUntilPayday: null,
         updatedAt: new Date().toISOString(),

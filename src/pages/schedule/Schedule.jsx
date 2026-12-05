@@ -6,6 +6,7 @@ import QuickPrompts from './QuickPrompts.jsx'
 import WeatherReportCard from './WeatherReportCard.jsx'
 import SpendingSimulator from './SpendingSimulator.jsx'
 import {
+  betterWeather,
   buildCalendarDays,
   buildMilestones,
   daysBetween,
@@ -13,8 +14,10 @@ import {
   groupEventsByDate,
   parseMonth,
   toIso,
+  weatherForAvailableFunds,
   weatherForDay,
   WEATHER_SUMMARY,
+  worseWeather,
 } from './scheduleModel.js'
 import {
   useFinancialEvents,
@@ -57,6 +60,8 @@ function Schedule() {
   const [pickedMonth, setPickedMonth] = useState(null)
   // 시뮬레이터에서 켠 절감 옵션. 리포트 금액도 이 값을 함께 반영한다.
   const [pickedOptions, setPickedOptions] = useState([])
+  // 시뮬레이터에 직접 입력한 추가 지출 금액(원). 리포트 금액에도 함께 반영된다.
+  const [extraSpending, setExtraSpending] = useState(0)
 
   const selected = pickedDate ?? today
   const view = pickedMonth ?? parseMonth(today)
@@ -105,12 +110,27 @@ function Schedule() {
   const payday = useMemo(() => findNextPayday(events, today), [events, today])
   const daysLeft = plan.daysUntilPayday ?? (payday ? daysBetween(today, payday) : 0)
 
-  // 절감 옵션을 켠 만큼 하루 권장 지출이 올라간다. (리포트와 시뮬레이터가 같은 값을 본다)
+  // 절감 옵션을 켠 만큼 하루 권장 지출이 올라가고, 추가 지출을 넣은 만큼 내려간다.
+  // (리포트와 시뮬레이터가 같은 값을 본다)
   const savings = options
     .filter((option) => pickedOptions.includes(option.id))
     .reduce((sum, option) => sum + option.saving, 0)
   const baseDailyBudget = Math.round(spendablePool / Math.max(daysLeft, 1))
-  const dailyBudget = Math.round((spendablePool + savings) / Math.max(daysLeft, 1))
+  // 절감액은 더하고 추가 지출은 뺀다. (재원이 음수가 되면 0으로 본다)
+  const fundsChange = savings - extraSpending
+  const dailyBudget = Math.round(Math.max(spendablePool + fundsChange, 0) / Math.max(daysLeft, 1))
+
+  /*
+   * 시뮬레이터 날씨 (백엔드 가용자금 기준표로 판정)
+   *  - 현재: 홈과 같은 대시보드 판정. 없으면 가용자금으로 직접 판정한다.
+   *  - 예상: 가용자금 + 절감액 - 추가 지출로 판정한다.
+   *    돈이 늘면 현재보다 나빠지지 않고, 줄면 현재보다 좋아지지 않게 맞춘다.
+   *    (대시보드 판정과 기준표 결과가 어긋나도 방향이 뒤집히지 않도록)
+   */
+  const baseSimWeather = plan.weather ?? weatherForAvailableFunds(plan.availableFunds)
+  const projectedWeather = weatherForAvailableFunds(plan.availableFunds + fundsChange)
+  const simWeather =
+    fundsChange >= 0 ? betterWeather(baseSimWeather, projectedWeather) : worseWeather(baseSimWeather, projectedWeather)
 
   // 선택한 날짜 정보
   const selectedItems = eventsByDate.get(selected) ?? []
@@ -207,9 +227,12 @@ function Schedule() {
               options={options}
               picked={pickedOptions}
               onToggle={toggleOption}
+              extraSpending={extraSpending}
+              onExtraSpendingChange={setExtraSpending}
               dailyBudget={dailyBudget}
               baseDailyBudget={baseDailyBudget}
-              baseWeather={forecast.weather}
+              baseWeather={baseSimWeather}
+              weather={simWeather}
             />
           )}
         </>

@@ -8,7 +8,7 @@ import { formatClockTime, formatManwon } from '../../utils/format.js'
  *
  * 하루 권장 지출은 가용자금 / 급여일까지 남은 일수다.
  * 계산은 Schedule 에서 하고 이 컴포넌트는 표시만 담당한다.
- * 아래 시뮬레이터에서 절감 옵션을 켜면 그만큼 올라간 금액이 여기에 그대로 반영된다.
+ * 아래 시뮬레이터에서 절감 옵션을 켜거나 추가 지출을 넣으면 바뀐 금액이 여기에 그대로 반영된다.
  *
  * 갱신 시각은 버튼이다. 누르면 계획 데이터를 다시 불러오고 시각도 새로 찍힌다.
  * 주의보 문장은 백엔드가 완성 문장(riskSummary)으로 주는 값을 그대로 보여준다.
@@ -46,11 +46,16 @@ function WeatherReportCard({ plan, dailyBudget, baseDailyBudget, daysLeft, refre
           <span className="text-[28px] font-extrabold leading-[34px] text-[#0F172B]">
             {dailyBudget.toLocaleString('ko-KR')}
           </span>
-          <span className="text-[14px] font-bold leading-[20px] text-[#314158]">원 / 일</span>
-          {/* 아래 시뮬레이터에서 절감 옵션을 켠 만큼 늘어난 금액 */}
+          <span className="text-[15px] font-bold leading-[21px] text-[#314158]">원 / 일</span>
+          {/* 아래 시뮬레이터에서 절감 옵션·추가 지출을 반영해 바뀐 금액 */}
           {gain > 0 && (
             <span className="rounded-full bg-[#ECFDF5] px-[7px] py-[1px] text-[11px] font-bold leading-[16px] text-[#009966]">
               최적화 +{gain.toLocaleString('ko-KR')}원
+            </span>
+          )}
+          {gain < 0 && (
+            <span className="rounded-full bg-[#FEF2F2] px-[7px] py-[1px] text-[13px] font-bold leading-[18px] text-[#E7000B]">
+              지출 반영 -{Math.abs(gain).toLocaleString('ko-KR')}원
             </span>
           )}
         </p>
